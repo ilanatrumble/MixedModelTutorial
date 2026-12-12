@@ -1,0 +1,1 @@
+{"bundle":"t001_mixed_un_kr2","source_file":"TutorialCode.sas","source_blob_sha":"20e05bb889df1b7d0ae9e9765e3aa116cd23e70e","source_commit":"319d240301a339bf45d33b51dc887cc9c4f5c47a","notes":"PROC MIXED (UN, kr2) tutorial script; libname path set to '.', first 25 participants (100 rows) of bekelmandata.sas7bdat supplied inline in autoexec.sas"}

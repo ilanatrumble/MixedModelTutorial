@@ -1,0 +1,81 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* first 25 participants (100 rows) of bekelmandata.sas7bdat, as inline data */
+4          libname outlib ".";
+NOTE: Library OUTLIB assigned path=..
+5          data outlib.bekelmandata;
+6            length critical_period $ 6;
+7            infile datalines;
+8            input PID BMI gest_diab non_white_hispanic income_50k_orless HEI_poor critical_period $;
+9          datalines;
+110        ;
+111        run;
+
+NOTE: The data set OUTLIB.BEKELMANDATA has 100 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+112        /*	Date:		January 27, 2022
+113        	Author:		Ilana Trumble
+114        	Summary:	SAS code for fitting our recommended mixed model with
+115        				no random effects,
+116        				an unstructured residual errors covariance matrix,
+117        				and the improved Kenward and Rogers denominator degrees of freedom
+118        */
+119
+120        libname outlib ".";
+NOTE: Library OUTLIB assigned path=..
+121
+122        /*	Look at data for first two study participants, with and without variable labels */
+123        proc print data=outlib.bekelmandata (obs=8) label; run;
+
+NOTE: There were 8 observations read from the data set OUTLIB.BEKELMANDATA.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+124        proc print data=outlib.bekelmandata (obs=8); run;
+
+NOTE: There were 8 observations read from the data set OUTLIB.BEKELMANDATA.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+125
+126        /*	"cl" in the PROC MIXED statement requests confidence limits for variance and covariance parameters.
+127
+128        	The CLASS statement treats PID and critical period as categorical variables.
+129
+130        	In the MODEL statement, we specify a saturated model by including all interactions between predictors and critical period.
+131        		"ddfm=kr2" in the MODEL options specifies the improved Kenward and Roger denominator degrees of freedom.
+132        		"s" in the MODEL options requests fixed effect estimates, standard errors, test statistics, and p-values.
+133        		"cl" in the MODEL options displays confidence limits for the fixed effects.
+134
+135        	The REPEATED statement specifies which variable indicates the repeated measures.
+136        		"type = UN" in the REPEATED options specifies an unstructured covariance structure for the residual errors.
+137        		"subject=PID" in the REPEATED options specifies which variable indicates the study participants.
+138        		"r=2" in the REPEATED statement print the estimated covariance matrix for the second participant.
+139        		We print the covariance matrix for the second participant because the second subject has no missing data.
+140        		The printed matrix for the first participant would exclude the variance and covariance parameters for the second measurement.
+141        */
+142
+143        PROC MIXED DATA=outlib.bekelmandata cl;
+144        	CLASS PID Critical_Period;
+145        	MODEL BMI =	gest_diab*critical_period
+146        				non_white_hispanic*critical_period
+147        				income_50k_orless*critical_period
+148        				HEI_poor*critical_period
+149        			/ ddfm=kr2 s cl;
+150        	REPEATED critical_period / type = UN  subject = PID r=2;
+151        run;
+NOTE: Convergence criteria met.
+NOTE: PROCEDURE MIXED used (Total process time):
+      real time           0.33 seconds
+      cpu time            0.31 seconds
+      
+
