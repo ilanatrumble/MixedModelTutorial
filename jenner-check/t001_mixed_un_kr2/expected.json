@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-12T17:08:12.201675Z",
+  "_captured_run_id": "r_cc72b685a33e4bfb9530f87be72d28fe",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Convergence criteria met.",
+    "NOTE: There were 8 observations read from the data set OUTLIB.BEKELMANDATA."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
